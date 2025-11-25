@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Double Doink Challenge (Ohm's Law Football)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d2818; /* Dark Green Field */
+            transition: background-color 0.5s;
+        }
+        .container {
+            max-width: 600px;
+        }
+        /* Style for the two vertical posts above the crossbar */
+        .upright {
+            width: 8px;
+            height: 100px;
+            background-color: #fcd34d; /* Amber/Gold */
+            box-shadow: 0 0 10px rgba(252, 211, 77, 0.7);
+            border-radius: 4px;
+            position: relative;
+            z-index: 10;
+        }
+        /* Style for the horizontal crossbar */
+        .crossbar {
+            width: 150px;
+            height: 8px;
+            background-color: #fcd34d;
+            box-shadow: 0 0 10px rgba(252, 211, 77, 0.7);
+            border-radius: 4px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        /* NEW: Style for the central support post (gooseneck) */
+        .support-post {
+            width: 12px;
+            height: 150px; /* Extends down to the field level */
+            background-color: #fcd34d;
+            box-shadow: 0 0 10px rgba(252, 211, 77, 0.7);
+            border-radius: 4px 4px 0 0;
+            position: absolute;
+            bottom: -150px; /* Offset to extend below the crossbar */
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+        }
+        .kick-area {
+            background: linear-gradient(to top, #15803d, #16a34a); /* Lighter green grass */
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.5);
+            min-height: 150px;
+        }
+        .ball {
+            font-size: 3rem;
+            animation: none;
+            transform: translateY(0);
+        }
+        .kick-animation {
+            animation: kick 1.5s ease-out forwards;
+        }
+        .doink-animation {
+            animation: doink 1.5s ease-out forwards;
+        }
+        @keyframes kick {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            50% { transform: translateY(-300px) translateX(0px) rotate(360deg); opacity: 1; }
+            100% { transform: translateY(-600px) translateX(0px) rotate(720deg); opacity: 0; }
+        }
+        @keyframes doink {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            50% { transform: translateY(-300px) translateX(0px) rotate(360deg); opacity: 1; }
+            75% { transform: translateY(-400px) translateX(10px) rotate(400deg); opacity: 1; }
+            100% { transform: translateY(-500px) translateX(-100px) rotate(500deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="container bg-gray-900 shadow-2xl rounded-xl p-6 flex flex-col items-center border-b-8 border-yellow-500">
+        
+        <!-- Game Title and Scoreboard -->
+        <header class="w-full text-center mb-6">
+            <h1 class="text-4xl font-extrabold text-white tracking-wider">DOUBLE DOINK 🏈⚡</h1>
+            <p class="text-yellow-400 font-semibold mt-1">Ohm's Law Field Goal Challenge</p>
+            <div class="mt-4 flex justify-between w-full text-lg">
+                <span class="text-white">Score: <span id="score" class="font-bold text-green-400">0</span></span>
+                <span class="text-white">Distance: <span id="distance" class="font-bold text-red-400">20 Yds</span></span>
+            </div>
+        </header>
+
+        <!-- Game Area: Goalpost & Field -->
+        <div class="relative w-full flex justify-center h-64 mb-4">
+            
+            <!-- Goalpost Structure (Uprights, Crossbar, and Support Post) -->
+            <!-- Positioned 150px up, exactly at the edge of the kick-area -->
+            <div class="absolute bottom-[150px] flex items-end">
+                <!-- NEW: Central Support Post (Gooseneck Base) -->
+                <div class="support-post"></div>
+
+                <!-- Left Upright -->
+                <div class="upright transform -translate-x-full"></div>
+                <!-- Crossbar -->
+                <div class="crossbar absolute top-0"></div>
+                <!-- Right Upright -->
+                <div class="upright transform translate-x-full"></div>
+            </div>
+
+            <!-- Field/Kick Area -->
+            <div class="kick-area w-full absolute bottom-0 flex justify-center items-end p-4">
+                <!-- The Football Emoji -->
+                <div id="ball" class="ball z-20">🏈</div>
+            </div>
+        </div>
+
+        <!-- Feedback & Problem Area -->
+        <div id="message-box" class="w-full bg-blue-900 p-3 rounded-lg text-center mb-4 transition-all duration-300 min-h-[50px] flex items-center justify-center">
+            <p id="feedback" class="text-white text-md font-medium">Solve the physics problem to kick the ball!</p>
+        </div>
+
+        <!-- Ohm's Law Calculation Interface -->
+        <div id="problem-area" class="w-full bg-gray-800 p-4 rounded-lg shadow-inner">
+            <p id="problem-text" class="text-xl font-bold text-center text-yellow-300 mb-4">
+                Loading problem...
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <input type="number" step="0.01" id="user-answer" placeholder="Enter calculated value (e.g., 12.5)" 
+                       class="flex-grow p-3 rounded-lg bg-gray-700 text-white border border-gray-600 focus:ring-2 focus:ring-green-400 focus:border-green-400 transition" />
+                <button id="kick-button" onclick="handleKick()" 
+                        class="bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 px-6 rounded-lg shadow-lg transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+                    KICK!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Game State
+        const GAME_STATE = {
+            distance: 20, // Starting distance in yards
+            score: 0,
+            correctAnswer: null,
+            targetVariable: null,
+            isKicking: false,
+            // Tolerance: 0.5% error margin allowed for a perfect kick
+            PERFECT_TOLERANCE: 0.005,
+            DOINK_TOLERANCE: 0.015,
+        };
+
+        // DOM Elements
+        const DOM = {
+            score: document.getElementById('score'),
+            distance: document.getElementById('distance'),
+            feedback: document.getElementById('feedback'),
+            problemText: document.getElementById('problem-text'),
+            userAnswer: document.getElementById('user-answer'),
+            kickButton: document.getElementById('kick-button'),
+            ball: document.getElementById('ball'),
+            messageBox: document.getElementById('message-box'),
+        };
+
+        /**
+         * Generates a random Ohm's Law problem (V=IR).
+         */
+        function generateProblem() {
+            // Generate random values for two variables
+            let V = parseFloat((Math.random() * 100 + 10).toFixed(2)); // 10V to 110V
+            let I = parseFloat((Math.random() * 10 + 1).toFixed(2));   // 1A to 11A
+            let R = V / I; // Calculate R based on V and I
+
+            // Select which variable the user must calculate
+            const variables = ['V', 'I', 'R'];
+            const target = variables[Math.floor(Math.random() * variables.length)];
+
+            let question = "";
+            let answer = 0;
+            let unit = "";
+
+            if (target === 'V') {
+                question = `If current (I) is ${I} Amps and resistance (R) is ${R.toFixed(2)} Ohms, what is Voltage (V)?`;
+                answer = V;
+                unit = " Volts";
+            } else if (target === 'I') {
+                question = `If Voltage (V) is ${V} Volts and resistance (R) is ${R.toFixed(2)} Ohms, what is Current (I)?`;
+                answer = I;
+                unit = " Amps";
+            } else { // target === 'R'
+                question = `If Voltage (V) is ${V} Volts and current (I) is ${I} Amps, what is Resistance (R)?`;
+                answer = R;
+                unit = " Ohms";
+            }
+
+            GAME_STATE.targetVariable = target;
+            GAME_STATE.correctAnswer = answer;
+            DOM.problemText.textContent = question;
+            DOM.userAnswer.value = ''; // Clear input field
+            DOM.kickButton.disabled = false;
+        }
+
+        /**
+         * Checks the user's answer and determines kick success.
+         */
+        function checkAnswer(userAnswer) {
+            const correct = GAME_STATE.correctAnswer;
+            const error = Math.abs(userAnswer - correct);
+            const relativeError = error / correct;
+
+            let kickResult = {
+                success: false,
+                isDoink: false,
+                message: "",
+                kickStrength: 0 // 0 to 1
+            };
+
+            // Calculate kick strength based on accuracy
+            if (relativeError <= GAME_STATE.PERFECT_TOLERANCE) {
+                // Perfect answer: Max kick strength
+                kickResult.kickStrength = 1.0;
+                kickResult.message = "⚡ PERFECT KICK! Your calculation was flawless.";
+                kickResult.success = true;
+            } else if (relativeError <= GAME_STATE.DOINK_TOLERANCE) {
+                // Close enough for a "Double Doink" chance
+                kickResult.kickStrength = 0.8;
+                kickResult.message = "🎯 Close enough! That's going to be tight...";
+                // Small chance of success based on current distance
+                const successChance = 1 - (GAME_STATE.distance / 100); 
+                kickResult.isDoink = Math.random() < successChance;
+                kickResult.success = kickResult.isDoink;
+            } else if (relativeError < 0.2) {
+                // Moderate error: Kick is weak or wide
+                kickResult.kickStrength = Math.max(0, 1 - (relativeError * 3)); // Scale down strength
+                kickResult.message = "⚠️ Moderate error. Kick was weak!";
+                kickResult.success = (kickResult.kickStrength > 0.5) && (GAME_STATE.distance < 40); // Only works at short range
+            } else {
+                // Large error: Miss
+                kickResult.kickStrength = 0;
+                kickResult.message = `❌ Miscalculation! The correct answer was ${correct.toFixed(2)}. Kick missed wide.`;
+                kickResult.success = false;
+            }
+
+            return kickResult;
+        }
+
+        /**
+         * Updates the UI elements based on the game state.
+         */
+        function updateUI() {
+            DOM.score.textContent = GAME_STATE.score;
+            DOM.distance.textContent = `${GAME_STATE.distance} Yds`;
+            
+            // Set message box color
+            if (DOM.feedback.textContent.includes('PERFECT')) {
+                DOM.messageBox.classList.remove('bg-red-700', 'bg-blue-900');
+                DOM.messageBox.classList.add('bg-green-700');
+            } else if (DOM.feedback.textContent.includes('Miscalculation')) {
+                DOM.messageBox.classList.remove('bg-green-700', 'bg-blue-900');
+                DOM.messageBox.classList.add('bg-red-700');
+            } else {
+                DOM.messageBox.classList.remove('bg-green-700', 'bg-red-700');
+                DOM.messageBox.classList.add('bg-blue-900');
+            }
+
+            if (GAME_STATE.distance >= 70) {
+                 DOM.distance.classList.remove('text-red-400');
+                 DOM.distance.classList.add('text-pink-400');
+            } else {
+                 DOM.distance.classList.remove('text-pink-400');
+                 DOM.distance.classList.add('text-red-400');
+            }
+        }
+
+        /**
+         * Handles the main kick action.
+         */
+        function handleKick() {
+            if (GAME_STATE.isKicking) return;
+
+            const userAnswer = parseFloat(DOM.userAnswer.value);
+            if (isNaN(userAnswer)) {
+                DOM.feedback.textContent = "Please enter a numeric answer before kicking.";
+                return;
+            }
+            
+            GAME_STATE.isKicking = true;
+            DOM.kickButton.disabled = true;
+
+            const result = checkAnswer(userAnswer);
+
+            // 1. Start Ball Animation
+            DOM.ball.classList.remove('kick-animation', 'doink-animation');
+            void DOM.ball.offsetWidth; // Force reflow
+            if (result.isDoink) {
+                DOM.ball.classList.add('doink-animation');
+            } else {
+                DOM.ball.classList.add('kick-animation');
+            }
+            
+            // 2. Process Result after animation delay
+            setTimeout(() => {
+                if (result.success) {
+                    GAME_STATE.score++;
+                    
+                    if (result.isDoink) {
+                        DOM.feedback.textContent = `🚨 DOUBLE DOINK! The ball hit the upright and bounced in! (+1) Score: ${GAME_STATE.score}`;
+                    } else {
+                        DOM.feedback.textContent = `✅ FIELD GOAL! ${result.message} (+1) Score: ${GAME_STATE.score}`;
+                    }
+                    
+                    // Increase distance (Rule C)
+                    GAME_STATE.distance = Math.min(99, GAME_STATE.distance + Math.floor(Math.random() * 15) + 5); 
+                } else {
+                    DOM.feedback.textContent = result.message;
+                    
+                    // Reset distance or lose score on a major miss
+                    if (result.kickStrength < 0.2) {
+                        GAME_STATE.distance = 20;
+                        if (GAME_STATE.score > 0) {
+                             GAME_STATE.score = Math.max(0, GAME_STATE.score - 1); // Minor penalty for big miss
+                        }
+                    } else {
+                         // Small miss, slightly decrease distance
+                        GAME_STATE.distance = Math.max(20, GAME_STATE.distance - 5);
+                    }
+                }
+                
+                // End turn cleanup
+                DOM.ball.classList.remove('kick-animation', 'doink-animation');
+                GAME_STATE.isKicking = false;
+                updateUI();
+
+                // Check for game over (optional, but 99 yards is essentially end game)
+                if (GAME_STATE.distance > 90 && result.success) {
+                    DOM.feedback.textContent = `🏆 IMPOSSIBLE! You hit a ${GAME_STATE.distance} yard field goal! FINAL SCORE: ${GAME_STATE.score}`;
+                    DOM.kickButton.disabled = true;
+                    return;
+                }
+
+                // Prepare for next round
+                generateProblem();
+
+            }, 1500); // Animation duration
+        }
+
+        /**
+         * Initializes the game state.
+         */
+        function startGame() {
+            GAME_STATE.distance = 20;
+            GAME_STATE.score = 0;
+            DOM.feedback.textContent = "Welcome! Solve the problem to kick the ball.";
+            updateUI();
+            generateProblem();
+        }
+        
+        // Add event listener for Enter key to submit the answer
+        DOM.userAnswer.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                handleKick();
+            }
+        });
+
+        // Start the game when the window loads
+        window.onload = startGame;
+
+    </script>
+</body>
+</html>
